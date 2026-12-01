@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import sys
 import tempfile
@@ -39,12 +40,15 @@ def update_file(path: Path, data: bytes, stamp: str) -> Path | None:
     return backup
 
 
-def hook_command(python: Path, script: Path) -> dict[str, str | int]:
+def hook_command(python: Path, script: Path, windows_shell: str = "cmd") -> dict[str, str | int]:
     argv = [str(python), str(script)]
     if os.name == "nt":
-        if any(any(char in value for char in '\n\r%"!') for value in argv):
+        if windows_shell == "powershell":
+            command = "& " + " ".join("'" + value.replace("'", "''") + "'" for value in argv)
+        elif any(any(char in value for char in '\n\r%"!') for value in argv):
             raise ValueError("Use Python and Codex paths without quote, percent or exclamation characters")
-        command = " ".join(f'"{value}"' for value in argv)
+        else:
+            command = " ".join(f'"{value}"' for value in argv)
         return {"type": "command", "command": command, "commandWindows": command, "timeout": 5}
     return {"type": "command", "command": shlex.join(argv), "timeout": 5}
 
@@ -55,6 +59,9 @@ def calls_router(entry: object, script: Path) -> bool:
     command = entry.get("commandWindows", entry.get("command")) if os.name == "nt" else entry.get("command")
     if not isinstance(command, str):
         return False
+    if os.name == "nt" and (match := re.fullmatch(r"& '((?:[^']|'')*)' '((?:[^']|'')*)'", command)):
+        executable, argument = (value.replace("''", "'") for value in match.groups())
+        return Path(executable).name.lower().startswith("python") and Path(argument) == script
     try:
         words = shlex.split(command, posix=os.name != "nt")
     except ValueError:
@@ -90,7 +97,7 @@ def add_hook(path: Path, hook: dict, script: Path, previous: dict | None) -> byt
     return (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
-def install(home: Path, with_hook: bool) -> list[Path]:
+def install(home: Path, with_hook: bool, windows_shell: str = "cmd") -> list[Path]:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     scripts = home / "scripts"
     rules = home / "capability-router" / "routes.json"
@@ -102,7 +109,7 @@ def install(home: Path, with_hook: bool) -> list[Path]:
         previous = json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else None
         hook_path = home / "hooks.json"
         hook_script = scripts / SCRIPTS[1]
-        hook = hook_command(Path(sys.executable).absolute(), hook_script)
+        hook = hook_command(Path(sys.executable).absolute(), hook_script, windows_shell)
         hook_data = add_hook(hook_path, hook, hook_script, previous)
         if hook_data is not None:
             updates.append((hook_path, hook_data))
@@ -114,10 +121,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex-home", type=Path, default=Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")))
     parser.add_argument("--with-hook", action="store_true", help="register the Codex UserPromptSubmit command hook")
+    parser.add_argument("--windows-shell", choices=("cmd", "powershell"), default="cmd",
+                        help="shell Codex uses to run the hook on Windows (default: cmd)")
     args = parser.parse_args()
     home = args.codex_home.expanduser().resolve()
     try:
-        backups = install(home, args.with_hook)
+        backups = install(home, args.with_hook, args.windows_shell)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Install failed: {error}\n")
     print(f"Installed router: {home / 'scripts' / SCRIPTS[0]}")

@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -63,9 +64,9 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse(self.rules.exists())
 
     def test_installed_hook_routes_pdf_and_leaves_general_prompt_silent(self):
-        self.run_script(ROOT / "install.py", "--with-hook")
-        group = json.loads(self.hooks.read_bytes())["hooks"]["UserPromptSubmit"][0]
-        hook_entry = group["hooks"][0]
+        shells = ["cmd", "powershell"] if os.name == "nt" else ["cmd"]
+        self.run_script(ROOT / "install.py")
+        self.assertFalse(self.hooks.exists())
         plugin_dir = self.project / "PDF 工具"
         skill = plugin_dir / "skills/pdf/SKILL.md"
         skill.parent.mkdir(parents=True)
@@ -82,9 +83,13 @@ class InstallationTests(unittest.TestCase):
         original = cache.read_bytes()
         original_mtime = cache.stat().st_mtime_ns
 
-        def invoke(prompt):
+        def invoke(prompt, shell_type, hook_entry):
             event = json.dumps({"cwd": str(self.home), "prompt": prompt}, ensure_ascii=False)
-            if os.name == "nt":
+            if os.name == "nt" and shell_type == "powershell":
+                pwsh = shutil.which("pwsh") or shutil.which("powershell")
+                self.assertIsNotNone(pwsh)
+                command = [pwsh, "-NoProfile", "-NonInteractive", "-Command", hook_entry["commandWindows"]]
+            elif os.name == "nt":
                 # Mirror Codex's outer quote pair for cmd.exe /s /c.
                 shell = os.environ["COMSPEC"]
                 command = f'"{shell}" /d /s /c "{hook_entry["commandWindows"]}"'
@@ -95,11 +100,17 @@ class InstallationTests(unittest.TestCase):
                 capture_output=True, encoding="utf-8", check=True, timeout=15,
             ).stdout
 
-        for prompt in ("Create a PDF", "生成 PDF 文件"):
-            response = json.loads(invoke(prompt))["hookSpecificOutput"]
-            self.assertEqual(response["hookEventName"], "UserPromptSubmit")
-            self.assertIn(f"pdf:pdf, plugin {plugin_id}", response["additionalContext"])
-        self.assertEqual(invoke("What is a triangle?"), "")
+        for shell_type in shells:
+            with self.subTest(shell=shell_type):
+                self.run_script(ROOT / "install.py", "--with-hook", "--windows-shell", shell_type)
+                groups = json.loads(self.hooks.read_bytes())["hooks"]["UserPromptSubmit"]
+                self.assertEqual(len(groups), 1)
+                hook_entry = groups[0]["hooks"][0]
+                for prompt in ("Create a PDF", "生成 PDF 文件"):
+                    response = json.loads(invoke(prompt, shell_type, hook_entry))["hookSpecificOutput"]
+                    self.assertEqual(response["hookEventName"], "UserPromptSubmit")
+                    self.assertIn(f"pdf:pdf, plugin {plugin_id}", response["additionalContext"])
+                self.assertEqual(invoke("What is a triangle?", shell_type, hook_entry), "")
         self.assertEqual(cache.read_bytes(), original)
         self.assertEqual(cache.stat().st_mtime_ns, original_mtime)
 

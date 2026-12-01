@@ -41,7 +41,7 @@ For automatic suggestions, open a new local Codex session and review and trust t
 | Codex desktop with local Hooks | Same Hook when the session uses the configured local Codex home | Requires Hook trust and a local Codex home; packaged prompt injection through desktop has not been exercised |
 | Claude Code, Cursor and other agents | An agent that can run Python can call the router and consume its JSON | Manual interface; agent-specific integration has not been tested |
 | Windows | Python 3.11+ | Local Python 3.14 verification and CI matrix |
-| macOS and Linux | Python 3.11+ | CI workflow defines Python 3.11 and 3.14 matrix; hosted run pending |
+| macOS and Linux | Python 3.11+ | Automated checks on Python 3.11 and 3.14 |
 | WSL | Use Linux Python and the Linux Codex environment | Covered by portable Linux design; WSL desktop interoperability has not been tested |
 
 Python dependencies are all from the standard library. Plugin enumeration and plugin search require a Codex executable that supports the corresponding `codex plugin list` flags. Online Skill search additionally needs Node.js/npm with `npx`.

@@ -19,6 +19,8 @@ python --version
 python install.py --with-hook
 ```
 
+Windows Hook 默认使用 CMD 语法。如果 Codex 通过 PowerShell 执行 Hook，请运行 `python install.py --with-hook --windows-shell powershell`。以 Codex 实际执行 Hook 的 Shell 为准，安装终端可以不同。切换 Hook 命令后，请重新审查并信任。
+
 ## macOS、Linux 和 WSL
 
 ```sh

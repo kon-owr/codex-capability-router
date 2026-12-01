@@ -19,6 +19,8 @@ python --version
 python install.py --with-hook
 ```
 
+The Windows Hook uses CMD syntax by default. If Codex runs your Hooks through PowerShell, install with `python install.py --with-hook --windows-shell powershell`. Use the shell selected for Hook execution, which can differ from the terminal where you run the installer. After switching the command, review its trust again.
+
 ## macOS, Linux and WSL
 
 ```sh

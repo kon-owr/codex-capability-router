@@ -41,7 +41,7 @@ python capability_router.py route . --task "生成 PDF 文件" --no-search --jso
 | 支持本地 Hook 的 Codex 桌面会话 | 会话使用对应 Codex 配置目录时可使用同一 Hook | 需要信任 Hook 并使用对应配置目录；尚未通过桌面客户端验证发布版提示注入 |
 | Claude Code、Cursor 等 Agent | 能运行 Python 的 Agent 可手动调用路由 CLI 并读取 JSON | 手动接口，各 Agent 的专用集成未测试 |
 | Windows | Python 3.11 或更新版本 | 本机 Python 3.14 实测，纳入 CI 矩阵 |
-| macOS、Linux | Python 3.11 或更新版本 | CI 已定义 Python 3.11 和 3.14 矩阵，托管运行待执行 |
+| macOS、Linux | Python 3.11 或更新版本 | 已通过 Python 3.11 和 3.14 自动化测试 |
 | WSL | 使用发行版内的 Linux Python 与 Codex 环境 | 按 Linux 可移植设计，WSL 与桌面互操作未实测 |
 
 Python 依赖均来自标准库。枚举和搜索插件需要支持相应 `codex plugin list` 参数的 Codex 可执行文件。在线搜索 Skill 还需要提供 `npx` 的 Node.js/npm。
