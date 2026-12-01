@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "cache": {
+    "plugin_inventory_ttl_seconds": 60,
+    "plugin_inventory_stale_if_error_seconds": 300
+  },
+  "default": {
+    "max_skills": 3,
+    "max_helpers": 2
+  },
+  "routes": [
+    {
+      "id": "pdf",
+      "terms": [
+        "pdf",
+        "PDF",
+        "fillable form"
+      ],
+      "primary": "pdf:pdf",
+      "plugins": [
+        "pdf@openai-primary-runtime"
+      ],
+      "verify": "Render and inspect the PDF.",
+      "project_signals": {}
+    },
+    {
+      "id": "docx",
+      "terms": [
+        "docx",
+        "word document",
+        "word file",
+        "redline",
+        "track changes"
+      ],
+      "primary": "documents:documents",
+      "plugins": [
+        "documents@openai-primary-runtime"
+      ],
+      "verify": "Render and visually inspect the document.",
+      "project_signals": {}
+    },
+    {
+      "id": "xlsx",
+      "terms": [
+        "xlsx",
+        "spreadsheet",
+        "excel file",
+        "workbook",
+        "表格",
+        "Excel"
+      ],
+      "primary": "spreadsheets:Spreadsheets",
+      "plugins": [
+        "spreadsheets@openai-primary-runtime"
+      ],
+      "verify": "Recalculate formulas and inspect the workbook.",
+      "project_signals": {}
+    },
+    {
+      "id": "pptx",
+      "terms": [
+        "pptx",
+        "powerpoint",
+        "presentation",
+        "slide deck",
+        "演示文稿",
+        "幻灯片"
+      ],
+      "primary": "presentations:Presentations",
+      "plugins": [
+        "presentations@openai-primary-runtime"
+      ],
+      "verify": "Render and inspect every slide.",
+      "project_signals": {}
+    },
+    {
+      "id": "template",
+      "terms": [
+        "reusable template",
+        "artifact template",
+        "可复用模板"
+      ],
+      "primary": "template-creator:template-creator",
+      "plugins": [
+        "template-creator@openai-primary-runtime"
+      ],
+      "verify": "Instantiate one sample from the template.",
+      "project_signals": {}
+    },
+    {
+      "id": "code-impact",
+      "terms": [
+        "callers",
+        "callees",
+        "call chain",
+        "impact analysis",
+        "code navigation",
+        "调用链",
+        "影响分析",
+        "谁调用"
+      ],
+      "cli": "codegraph",
+      "mcp": "codegraph",
+      "verify": "Check index root and query a representative symbol.",
+      "project_signals": {}
+    },
+    {
+      "id": "browser-debug",
+      "terms": [
+        "dom debug",
+        "console error",
+        "network request",
+        "performance trace",
+        "浏览器调试",
+        "网络调试",
+        "网络请求",
+        "性能分析",
+        "控制台错误"
+      ],
+      "primary": "browser-testing-with-devtools",
+      "mcp": "chrome-devtools",
+      "verify": "Inspect the requested DOM, console, network or performance evidence.",
+      "project_signals": {}
+    },
+    {
+      "id": "signed-in-browser",
+      "terms": [
+        "logged in browser",
+        "signed-in tab",
+        "existing chrome session",
+        "登录态网页",
+        "已登录网站",
+        "现有 chrome"
+      ],
+      "plugins": [
+        "chrome@openai-bundled"
+      ],
+      "verify": "Confirm the intended signed-in tab and result.",
+      "project_signals": {}
+    },
+    {
+      "id": "local-browser",
+      "terms": [
+        "localhost",
+        "local webpage",
+        "local web app",
+        "本地网页",
+        "本地页面",
+        "网页验收"
+      ],
+      "plugins": [
+        "browser@openai-bundled"
+      ],
+      "verify": "Check the local page and relevant interactions.",
+      "project_signals": {}
+    },
+    {
+      "id": "desktop",
+      "terms": [
+        "desktop app",
+        "windows app",
+        "click the app",
+        "桌面应用",
+        "电脑操作",
+        "操作软件"
+      ],
+      "plugins": [
+        "computer-use@openai-bundled",
+        "unified-computer-use@openai-bundled"
+      ],
+      "mcp": "cua_repl",
+      "verify": "Confirm the requested application state.",
+      "project_signals": {}
+    },
+    {
+      "id": "research",
+      "terms": [
+        "research",
+        "investigate",
+        "sources",
+        "调研",
+        "研究",
+        "查资料"
+      ],
+      "primary": "research",
+      "verify": "Check claims against primary sources.",
+      "project_signals": {}
+    },
+    {
+      "id": "debugging",
+      "terms": [
+        "bug",
+        "debug",
+        "failing test",
+        "stack trace",
+        "报错",
+        "故障",
+        "修复问题"
+      ],
+      "primary": "debugging-and-error-recovery",
+      "verify": "Reproduce the issue and run the targeted check.",
+      "project_signals": {}
+    },
+    {
+      "id": "frontend",
+      "terms": [
+        "frontend",
+        "react",
+        "vue",
+        "vite",
+        "ui",
+        "前端",
+        "界面"
+      ],
+      "primary": "frontend-ui-engineering",
+      "verify": "Run the project check and inspect the affected page.",
+      "project_signals": {
+        "frontend": [
+          "package.json",
+          "vite.config.ts",
+          "vite.config.js",
+          "next.config.js",
+          "next.config.ts",
+          "angular.json"
+        ]
+      }
+    },
+    {
+      "id": "python",
+      "terms": [
+        "python",
+        "pytest",
+        "django",
+        "fastapi",
+        "python code",
+        "python项目"
+      ],
+      "primary": "python-patterns",
+      "verify": "Run relevant Python tests and checks.",
+      "project_signals": {
+        "python": [
+          "pyproject.toml",
+          "requirements.txt",
+          "Pipfile",
+          "poetry.lock",
+          "uv.lock"
+        ]
+      }
+    },
+    {
+      "id": "implementation",
+      "terms": [
+        "implement",
+        "implementation",
+        "feature",
+        "build",
+        "实现",
+        "实现 python api",
+        "开发功能"
+      ],
+      "primary": "implement",
+      "verify": "Run targeted project tests and checks.",
+      "project_signals": {}
+    }
+  ],
+  "project_signals": {
+    "python": [
+      "pyproject.toml",
+      "requirements.txt",
+      "Pipfile",
+      "poetry.lock",
+      "uv.lock"
+    ],
+    "frontend": [
+      "vite.config.ts",
+      "vite.config.js",
+      "next.config.js",
+      "next.config.ts",
+      "angular.json"
+    ],
+    "docker": [
+      "Dockerfile",
+      "docker-compose.yml",
+      "compose.yaml",
+      "compose.yml"
+    ],
+    "database": [
+      "alembic.ini",
+      "prisma/schema.prisma",
+      "drizzle.config.ts"
+    ],
+    "tests": [
+      "tests",
+      "test",
+      "__tests__"
+    ]
+  }
+}

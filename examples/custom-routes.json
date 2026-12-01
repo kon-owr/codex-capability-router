@@ -1,0 +1,50 @@
+{
+  "routes": [
+    {
+      "id": "weekly-report",
+      "terms": [
+        "consultant weekly report",
+        "weekly report",
+        "顾问周报",
+        "新员工周报",
+        "周报模板"
+      ],
+      "primary": "new-consultant-weekly-report",
+      "plugins": [
+        "spreadsheets@openai-primary-runtime"
+      ],
+      "verify": "Compare workbook with template, dates and pending tasks.",
+      "project_signals": {}
+    },
+    {
+      "id": "resume",
+      "terms": [
+        "resume",
+        "cv",
+        "简历",
+        "求职"
+      ],
+      "primary": "career-resume-builder",
+      "verify": "Check source facts and render the requested format.",
+      "project_signals": {}
+    },
+    {
+      "id": "rendercv",
+      "terms": [
+        "rendercv",
+        "render cv",
+        "render resume",
+        "rendercv yaml"
+      ],
+      "primary": "career-resume-builder",
+      "helpers": [
+        "rendercv-resume"
+      ],
+      "plugins": [
+        "pdf@openai-primary-runtime"
+      ],
+      "verify": "Validate YAML and inspect rendered pages.",
+      "project_signals": {}
+    }
+  ]
+}
